@@ -224,14 +224,16 @@ dependency on host files):
   glibc 2.41 ≥ 2.38 — the host's LD_PRELOAD shim is NOT needed here; do not
   add it). `ENV DONGHOST_NO_SANDBOX=1` (container escape hatch, same as the
   donsetch image). Pre-seed `~/.hermes/config.yaml` so headless runs work
-  with zero interaction: model provider `openrouter`, model
-  `deepseek/deepseek-v4-flash-0731` (env `OPENROUTER_API_KEY`), and register
-  the donsetch MCP server as stdio:
-  `command: /usr/local/bin/donsetch`, `args: ["mcp", "--supervised"]`.
+  with zero interaction: a nested `model:` block with provider `openrouter`
+  and model `deepseek/deepseek-v4-flash-0731` (env `OPENROUTER_API_KEY`), and
+  register the donsetch MCP server as stdio under the snake_case
+  `mcp_servers:` key: `command: /usr/local/bin/donsetch`,
+  `args: ["mcp", "--supervised"]`.
   (Document in the Dockerfile comments that `DEEPSEEK_API_KEY` can be used
-  instead by flipping the provider — keep the pre-seeded config minimal and
-  overridable by env `HERMES_MODEL`.) Make `hermes` and `uv` available on
-  PATH (`/root/.local/bin`). `ENV PATH=/root/.local/bin:$PATH`.
+  instead by flipping `model.provider` — keep the pre-seeded config minimal
+  and overridable by env `HERMES_MODEL`, which rewrites the nested
+  `model.default` line at runtime in entrypoint.sh.) Make `hermes` and `uv`
+  available on PATH (`/root/.local/bin`). `ENV PATH=/root/.local/bin:$PATH`.
 - Copy `backend/`, `frontend/`, `backend/config/` into `/app/`, copy
   `docker/backend/entrypoint.sh` as `/app/entrypoint.sh`, chmod +x.
 - `WORKDIR /app`, `ENV PYTHONUNBUFFERED=1`.

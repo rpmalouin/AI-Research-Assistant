@@ -7,6 +7,8 @@ __pycache__/
 
 # Generated research reports (runtime artifacts; keep research/reports/.gitkeep tracked)
 research/reports/*.html
+# Runtime-generated research listing page
+research/index.html
 
 # Local code-review-graph database
 .code-review-graph/

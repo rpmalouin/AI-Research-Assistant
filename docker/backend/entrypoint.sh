@@ -28,9 +28,10 @@ fi
 
 # HERMES_MODEL optionally overrides the model baked into the pre-seeded
 # config.yaml (default: deepseek/deepseek-v4-flash-0731). Rewrite only the
-# line that still carries the default so operator edits are respected.
+# nested model.default line that still carries the default so operator edits
+# are respected.
 if [[ -n "${HERMES_MODEL:-}" ]] && [[ -f "${HERMES_DIR}/config.yaml" ]]; then
-    sed -i "s|^model: deepseek/deepseek-v4-flash-0731$|model: ${HERMES_MODEL}|" "${HERMES_DIR}/config.yaml"
+    sed -i "s|^  default: deepseek/deepseek-v4-flash-0731$|  default: ${HERMES_MODEL}|" "${HERMES_DIR}/config.yaml"
 fi
 
 # Make RESEARCH_ROOT visible to the server process (the compose file sets it so

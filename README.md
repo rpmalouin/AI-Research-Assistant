@@ -158,7 +158,8 @@ Four pieces come together in this project:
   `~/.hermes/config.yaml` uses OpenRouter with
   `deepseek/deepseek-v4-flash-0731` and registers DonSeTch as a stdio MCP
   server; `OPENROUTER_API_KEY` reaches it via `~/.hermes/.env` (written by
-  `entrypoint.sh`) and the container environment.
+  `entrypoint.sh`) and the container environment. `HERMES_MODEL` overrides
+  the model at runtime via `entrypoint.sh`.
 - **DonSeTch** is the Rust MCP web-research server: search with semantic
   reranking, bot-wall-bypassing fetch, and crawl. It is compiled from a pinned
   commit inside the backend image; `DONGHOST_NO_SANDBOX=1` is set because

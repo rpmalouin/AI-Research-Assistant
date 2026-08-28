@@ -131,17 +131,20 @@ COPY --from=builder /stage-onnx/ /usr/local/bin/
 # provides the isolation the sandbox would on a host.
 ENV DONGHOST_NO_SANDBOX=1
 
-# Pre-seed Hermes config so headless runs work with zero interaction: default
-# provider OpenRouter with the DeepSeek Flash model, and DonSeTch registered
-# as a stdio MCP server. Keep it minimal — HERMES_MODEL can override the model
-# at runtime (entrypoint.sh), and to use a DeepSeek API key instead, flip
-# provider/... in the file below to "deepseek" and the DEEPSEEK_API_KEY env
-# value reaches Hermes through ~/.hermes/.env. The OpenRouter API key itself
-# must NOT be baked into an image — it comes from compose at runtime.
+# Pre-seed Hermes config so headless runs work with zero interaction: a nested
+# model block (model.default + model.provider) defaulting to OpenRouter with
+# the DeepSeek Flash model, and DonSeTch registered as a stdio MCP server.
+# Keep it minimal — HERMES_MODEL can override the model at runtime
+# (entrypoint.sh), and to use a DeepSeek API key instead, flip model.provider
+# in the file below to "deepseek" and the DEEPSEEK_API_KEY env value reaches
+# Hermes through ~/.hermes/.env. The OpenRouter API key itself must NOT be
+# baked into an image — it comes from compose at runtime.
 RUN mkdir -p /root/.hermes && cat > /root/.hermes/config.yaml <<'EOF'
-provider: openrouter
-model: deepseek/deepseek-v4-flash-0731
-mcpServers:
+model:
+  default: deepseek/deepseek-v4-flash-0731
+  provider: openrouter
+  base_url: ''
+mcp_servers:
   donsetch:
     command: /usr/local/bin/donsetch
     args: ["mcp", "--supervised"]
