@@ -9,29 +9,29 @@ mkdir -p "${HERMES_DIR}"
 
 # Write the API key for Hermes into ~/.hermes/.env, but NEVER overwrite an
 # existing file: a key mounted in or edited by the operator must win over the
-# container environment. The pre-seeded Hermes config uses the OpenRouter
-# provider by default, so OPENROUTER_API_KEY is preferred; if only a DeepSeek
-# key is available it is written instead (flip the provider in config.yaml to
-# use it — see the Dockerfile comment).
+# container environment. The pre-seeded Hermes config uses the deepseek
+# provider by default, so DEEPSEEK_API_KEY is preferred; an OpenRouter key
+# alone is written as a fallback but leaves hermes with no usable credential
+# for the default provider.
 if [[ ! -f "${HERMES_ENV}" ]]; then
-    if [[ -n "${OPENROUTER_API_KEY:-}" ]]; then
-        printf 'OPENROUTER_API_KEY=%s\n' "${OPENROUTER_API_KEY}" > "${HERMES_ENV}"
-        echo "wrote OPENROUTER_API_KEY to ${HERMES_ENV}"
-    elif [[ -n "${DEEPSEEK_API_KEY:-}" ]]; then
+    if [[ -n "${DEEPSEEK_API_KEY:-}" ]]; then
         printf 'DEEPSEEK_API_KEY=%s\n' "${DEEPSEEK_API_KEY}" > "${HERMES_ENV}"
         echo "wrote DEEPSEEK_API_KEY to ${HERMES_ENV}"
+    elif [[ -n "${OPENROUTER_API_KEY:-}" ]]; then
+        printf 'OPENROUTER_API_KEY=%s\n' "${OPENROUTER_API_KEY}" > "${HERMES_ENV}"
+        echo "wrote OPENROUTER_API_KEY to ${HERMES_ENV}"
     else
-        echo "WARNING: neither OPENROUTER_API_KEY nor DEEPSEEK_API_KEY is set;" \
+        echo "WARNING: neither DEEPSEEK_API_KEY nor OPENROUTER_API_KEY is set;" \
              "hermes runs will fail with MISSING_CREDENTIAL" >&2
     fi
 fi
 
 # HERMES_MODEL optionally overrides the model baked into the pre-seeded
-# config.yaml (default: deepseek/deepseek-v4-flash-0731). Rewrite only the
+# config.yaml (default: deepseek-v4-flash). Rewrite only the
 # nested model.default line that still carries the default so operator edits
 # are respected.
 if [[ -n "${HERMES_MODEL:-}" ]] && [[ -f "${HERMES_DIR}/config.yaml" ]]; then
-    sed -i "s|^  default: deepseek/deepseek-v4-flash-0731$|  default: ${HERMES_MODEL}|" "${HERMES_DIR}/config.yaml"
+    sed -i "s|^  default: deepseek-v4-flash$|  default: ${HERMES_MODEL}|" "${HERMES_DIR}/config.yaml"
 fi
 
 # Make RESEARCH_ROOT visible to the server process (the compose file sets it so

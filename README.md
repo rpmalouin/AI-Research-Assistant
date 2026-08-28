@@ -75,8 +75,9 @@ AI-Research-Assistant/
 ## Prerequisites
 
 - Docker with the Docker Compose v2 plugin (`docker compose version`).
-- An OpenRouter API key (recommended; the pre-seeded Hermes config uses the
-  `openrouter` provider), or a DeepSeek API key as an alternative.
+- A DeepSeek API key (the pre-seeded Hermes config uses the native `deepseek`
+  provider). An OpenRouter key is optional — it is not used by the default
+  deepseek provider.
 
 ## Setup
 
@@ -84,10 +85,11 @@ AI-Research-Assistant/
 cp .env.example .env
 ```
 
-Fill in `OPENROUTER_API_KEY=` (or `DEEPSEEK_API_KEY=`) in `.env`. `.env` is
-gitignored; `.env.example` is committed. The API keys can alternatively come
-from your shell environment instead of `.env` — shell exports take precedence
-over the `.env` values.
+Fill in `DEEPSEEK_API_KEY=` in `.env` (`OPENROUTER_API_KEY=` is optional — it
+is not used by the default deepseek provider). `.env` is gitignored;
+`.env.example` is committed. The API keys can alternatively come from your
+shell environment instead of `.env` — shell exports take precedence over the
+`.env` values.
 
 ## Build & run
 
@@ -155,9 +157,9 @@ Four pieces come together in this project:
 - **Hermes Agent** is the research brain. It runs headless inside the backend
   container, drives the DonSeTch MCP server for stealth web search / fetch /
   crawl, and generates the dated HTML reports. The pre-seeded
-  `~/.hermes/config.yaml` uses OpenRouter with
-  `deepseek/deepseek-v4-flash-0731` and registers DonSeTch as a stdio MCP
-  server; `OPENROUTER_API_KEY` reaches it via `~/.hermes/.env` (written by
+  `~/.hermes/config.yaml` uses the native DeepSeek provider with
+  `deepseek-v4-flash` and registers DonSeTch as a stdio MCP server;
+  `DEEPSEEK_API_KEY` reaches it via `~/.hermes/.env` (written by
   `entrypoint.sh`) and the container environment. `HERMES_MODEL` overrides
   the model at runtime via `entrypoint.sh`.
 - **DonSeTch** is the Rust MCP web-research server: search with semantic
