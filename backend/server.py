@@ -35,6 +35,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 logger = logging.getLogger("ai_research")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 # Path to the config file, relative to the working directory. The container
 # WORKDIR is /app with the repo layout mirrored (/app/backend/..., PYTHONPATH
