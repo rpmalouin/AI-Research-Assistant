@@ -1,0 +1,12 @@
+# Secrets — never commit this file
+.env
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Generated research reports (runtime artifacts; keep research/reports/.gitkeep tracked)
+research/reports/*.html
+
+# Local code-review-graph database
+.code-review-graph/

@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# ─────────────────────────────────────────────────────────────────────────────
+# AI Research Assistant — frontend image
+#
+# Static nginx serving the UI (index.html + assets) and proxying every /api,
+# /index, /reports/ and /health request to the backend service over the
+# compose network. The dated report files themselves live in the backend
+# container's bind-mounted ./research volume and are served through that
+# proxy — they are never copied into this image.
+#
+# Build:  docker build -f docker/Dockerfile.frontend -t ai-research-frontend .
+# ─────────────────────────────────────────────────────────────────────────────
+
+FROM nginx:alpine
+
+COPY frontend/index.html /usr/share/nginx/html/index.html
+COPY frontend/assets/ /usr/share/nginx/html/assets/
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+# The nginx worker runs as the non-root `nginx` user, so static files must be
+# world-readable regardless of the source checkout's file modes (a restrictive
+# umask or tooling producing 0600 files would otherwise 403 every asset).
+RUN chmod -R a+rX /usr/share/nginx/html
+
+EXPOSE 80

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <style>
+    /* Shared design language with frontend/assets/style.css: dark-on-light,
+       readable typography, max-width article layout. Hermes fills the content
+       placeholders below and keeps this embedded CSS intact. */
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      background: #f7f5f2;
+      color: #222;
+      line-height: 1.7;
+    }
+    article.report {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+    header.report-header {
+      border-bottom: 3px solid #2c3e50;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    header.report-header h1 { font-size: 1.9rem; margin: 0 0 .5rem; color: #2c3e50; }
+    .report-meta { font-size: .9rem; color: #555; }
+    .report-meta .query { font-style: italic; }
+    h2 { font-size: 1.35rem; color: #1f3a4d; margin: 2rem 0 .75rem; }
+    h3 { font-size: 1.1rem; color: #2c3e50; }
+    p { margin: .75rem 0; }
+    a { color: #155e75; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul.sources { padding-left: 1.25rem; }
+    ul.sources li { margin: .35rem 0; word-break: break-word; }
+    footer.report-footer {
+      margin-top: 2.5rem;
+      padding-top: .75rem;
+      border-top: 1px solid #ddd;
+      font-size: .85rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <article class="report">
+    <header class="report-header">
+      <h1>{{TITLE}}</h1>
+      <p class="report-meta">
+        Date: {{DATE}} &nbsp;·&nbsp;
+        Query: <span class="query">{{QUERY}}</span>
+      </p>
+    </header>
+
+    <section class="sources-section">
+      <h2>Sources</h2>
+      <ul class="sources">
+        {{SOURCES}}
+      </ul>
+    </section>
+
+    <section class="content-section">
+      {{CONTENT}}
+    </section>
+
+    <footer class="report-footer">
+      Generated {{FOOTER_DATE}} by the AI Research Assistant.
+    </footer>
+  </article>
+</body>
+</html>

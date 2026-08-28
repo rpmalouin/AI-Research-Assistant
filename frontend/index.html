@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Research Assistant</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>AI Research Assistant</h1>
+    <p class="tagline">Headless web research with Hermes Agent + DonSeTch MCP</p>
+  </header>
+
+  <main>
+    <section class="search-panel" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="visually-hidden">Run a research query</h2>
+      <form id="research-form">
+        <label for="query-input">Research query</label>
+        <div class="search-row">
+          <input
+            type="text"
+            id="query-input"
+            name="query"
+            placeholder="Enter a research query…"
+            autocomplete="off"
+            required
+          >
+          <button type="submit" id="run-button">Run Research</button>
+        </div>
+      </form>
+      <div id="status" class="status-area" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="reports-panel" aria-labelledby="reports-heading">
+      <h2 id="reports-heading">Existing reports</h2>
+      <ul id="report-list" class="report-list"></ul>
+      <p id="report-empty" class="empty-note">No reports yet — run your first research query above.</p>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

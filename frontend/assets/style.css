@@ -1,0 +1,106 @@
+/* Design language shared with report-template.html: dark-on-light,
+   readable typography, max-width layout. */
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  background: #f7f5f2;
+  color: #222;
+  line-height: 1.6;
+}
+
+.site-header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 1.5rem 1.25rem;
+  border-bottom: 4px solid #155e75;
+}
+.site-header h1 { margin: 0; font-size: 1.6rem; }
+.site-header .tagline { margin: .25rem 0 0; color: #c9d6de; font-size: .95rem; }
+
+main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+.search-panel {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+.search-panel label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: .5rem;
+  color: #2c3e50;
+}
+.search-row { display: flex; gap: .5rem; }
+.search-row input[type="text"] {
+  flex: 1;
+  padding: .65rem .75rem;
+  font-size: 1rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+.search-row input[type="text"]:focus {
+  outline: 2px solid #155e75;
+  border-color: #155e75;
+}
+.search-row button {
+  padding: .65rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #155e75;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.search-row button:hover:not(:disabled) { background: #0e4a5e; }
+.search-row button:disabled { background: #8aa5af; cursor: not-allowed; }
+
+.status-area { margin-top: .75rem; font-size: .95rem; min-height: 1.2em; }
+.status-area.error { color: #b02a2a; }
+.status-area.success { color: #1d6b3b; }
+.status-area .deleted-note { color: #777; font-size: .9rem; }
+
+.reports-panel h2 { color: #2c3e50; font-size: 1.25rem; margin-bottom: .75rem; }
+
+.report-list { list-style: none; padding: 0; margin: 0; }
+.report-list li {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  background: #fff;
+  border: 1px solid #e2ded8;
+  border-radius: 8px;
+  padding: .8rem 1rem;
+  margin-bottom: .6rem;
+}
+.date-badge {
+  flex: none;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #fff;
+  background: #2c3e50;
+  border-radius: 999px;
+  padding: .12rem .6rem;
+}
+.report-list a { color: #155e75; font-weight: 600; text-decoration: none; }
+.report-list a:hover { text-decoration: underline; }
+
+.empty-note { color: #777; font-style: italic; }
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .search-row { flex-direction: column; }
+  .search-row button { width: 100%; }
+  .report-list li { flex-direction: column; gap: .3rem; }
+}

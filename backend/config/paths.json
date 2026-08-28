@@ -1,0 +1,9 @@
+{
+  "report_dir": "research/reports",
+  "index_path": "research/index.html",
+  "template_path": "frontend/report-template.html",
+  "prompts_path": "backend/hermes_prompts.md",
+  "retention_days": 30,
+  "port": 8000,
+  "hermes_timeout": 600
+}

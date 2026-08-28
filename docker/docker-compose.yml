@@ -1,0 +1,58 @@
+# AI Research Assistant — full stack.
+#
+#   docker compose --env-file .env -f docker/docker-compose.yml up -d --build
+#
+# Path resolution note: docker compose resolves relative paths against the
+# directory of the compose file (here docker/), not the invocation directory.
+# `context: ..` therefore points at the repo root (one level up), the
+# `docker/Dockerfile.*` values are then repo-root-relative, and the volume
+# mount reaches the repo's ./research directory.
+#
+# API keys: compose's automatic `.env` lookup follows the compose file's
+# directory (docker/), so the ROOT `.env` file must be named explicitly with
+# `--env-file .env` (run from the repo root). The `${...:-}` interpolation
+# below then substitutes OPENROUTER_API_KEY / DEEPSEEK_API_KEY from that file;
+# keys exported in the shell environment take precedence over the file (the
+# spec's alternative to .env). `.env` is gitignored; copy `.env.example` to
+# `.env` and fill it in (see README Setup).
+name: ai-research-assistant
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      # Direct API access on the host (the frontend proxies via /api).
+      - "8000:8000"
+    volumes:
+      # Host ./research is the single source of truth for generated reports:
+      # whatever Hermes writes inside the container lands on the host and
+      # survives `docker compose down -v`.
+      - ../research:/app/research
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      # Points the "research/" config paths at the bind-mounted volume.
+      RESEARCH_ROOT: /app/research
+    healthcheck:
+      # curl is installed in the image (runtime stage of Dockerfile.backend).
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      # The UI. Browser traffic to /api/, /index, /reports/ and /health is
+      # proxied by nginx to the backend service.
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
