@@ -153,7 +153,15 @@ mcp_servers:
   donsetch:
     command: /usr/local/bin/donsetch
     args: ["mcp", "--supervised"]
+tools:
+  tool_search:
+    enabled: off
 EOF
+# Tool search is off (tools.tool_search.enabled: off) on purpose: MCP tools are
+# deferrable by default (tool_search.py is_deferrable_tool_name), and deferral
+# made the model answer a research headless run with a plain text reply and
+# zero tool calls (tool_turns=0). Research headless runs must see the donsetch
+# tools directly, so they are never deferred.
 
 # hermes and uv become callable as plain commands (entrypoint and subprocess
 # both rely on this).
