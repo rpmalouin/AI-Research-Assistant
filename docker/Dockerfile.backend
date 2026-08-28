@@ -102,15 +102,17 @@ FROM debian:trixie-slim AS runtime
 
 # python3-venv + pip for the FastAPI backend; curl for the healthcheck and the
 # Hermes install below; ca-certificates/git for Hermes tooling; libgcc-s1 for
-# DonSeTch. Debian trixie marks python3 externally-managed (PEP 668), so the
-# pip install below uses --break-system-packages.
+# DonSeTch; xz-utils so the Hermes installer can extract the Node.js 26 .tar.xz
+# it downloads. Debian trixie marks python3 externally-managed (PEP 668), so
+# the pip install below uses --break-system-packages.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        python3-venv \
-        python3-pip \
-        curl \
         ca-certificates \
+        curl \
         git \
         libgcc-s1 \
+        python3-pip \
+        python3-venv \
+        xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Hermes Agent headless (installs uv + the hermes launcher under
