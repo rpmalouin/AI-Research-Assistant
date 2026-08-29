@@ -10,6 +10,8 @@ and reports older than the retention window are deleted. Everything runs with
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg) ![Docker](https://img.shields.io/badge/docker-compose-blue.svg)
 
+<img width="16" height="22" alt="Screenshot 2026-08-28 at 8 12 51 PM" src="https://github.com/user-attachments/assets/ac9c08ad-89f9-457e-b7c9-232ac89188e6" />
+
 ## Architecture
 
 - **frontend** — static nginx container serving the UI and proxying all API
