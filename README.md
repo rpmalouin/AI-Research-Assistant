@@ -8,6 +8,8 @@ fetch, crawl), and a dated, styled HTML research report is written to
 and reports older than the retention window are deleted. Everything runs with
 `docker compose`; reports persist on your host in `./research`.
 
+You fork it, you support it. I only add what I find I need in my own homelab.
+
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg) ![Docker](https://img.shields.io/badge/docker-compose-blue.svg)
 
 Web Page
