@@ -44,10 +44,14 @@ by the Hermes prompt.
 - entrypoint.sh fills ~/.hermes/.env by KEY PRESENCE (grep '^VAR=.'), not
   file existence — Hermes' install.sh ships a 24KB commented template .env,
   so a file-existence guard never writes the key.
-- research/ is a host bind mount (./research:/app/research); RESEARCH_ROOT
-  env points the config paths at the mount. Reports persist on host; gitignored.
+- research/ is a host bind mount using an absolute host path via
+  ${RESEARCH_VOLUME:-/appdata/A--docker_stacks/AI-Research-Assistant/research},
+  because dockhand resolves relative paths in its own namespace
+  (/app/data/stacks/...) which the host daemon auto-creates as an EMPTY dir
+  (lost-reports bug, seen live). RESEARCH_ROOT still points the config paths at
+  the mount. Reports persist on host; gitignored.
 - compose resolves relative paths against docker/ (compose file dir), hence
-  context: .. and ../research; .env lookup also follows docker/, hence
+  context: ..; .env lookup also follows docker/, hence
   --env-file .env from the repo root; the backend loads the repo-root .env
   explicitly via env_file: ../.env (needed for dockhand, which only
   auto-detects .env in the compose dir).

@@ -6,7 +6,10 @@ research through the DonSeTch MCP server (stealth search, bot-wall-bypassing
 fetch, crawl), and a dated, styled HTML research report is written to
 `research/reports/`. The static `research/index.html` listing is regenerated
 and reports older than the retention window are deleted. Everything runs with
-`docker compose`; reports persist on your host in `./research`.
+`docker compose`; reports persist at the absolute path given by
+`${RESEARCH_VOLUME}` (default
+`/appdata/A--docker_stacks/AI-Research-Assistant/research` on this deployment;
+override for other hosts).
 
 You fork it, you support it. I only add what I find I need in my own homelab.
 

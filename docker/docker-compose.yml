@@ -5,8 +5,9 @@
 # Path resolution note: docker compose resolves relative paths against the
 # directory of the compose file (here docker/), not the invocation directory.
 # `context: ..` therefore points at the repo root (one level up), the
-# `docker/Dockerfile.*` values are then repo-root-relative, and the volume
-# mount reaches the repo's ./research directory.
+# `docker/Dockerfile.*` values are then repo-root-relative, and the research
+# volume mount uses ${RESEARCH_VOLUME}, an absolute HOST path — why, see the
+# comment on the volume entry below.
 #
 # API keys: the backend loads the repo-root `.env` directly via
 # `env_file: ../.env`, so OPENROUTER_API_KEY / DEEPSEEK_API_KEY reach the
@@ -28,10 +29,15 @@ services:
       # Direct API access on the host (the frontend proxies via /api).
       - "8000:8000"
     volumes:
-      # Host ./research is the single source of truth for generated reports:
-      # whatever Hermes writes inside the container lands on the host and
-      # survives `docker compose down -v`.
-      - ../research:/app/research
+      # The mount source must be an absolute HOST path: dockhand resolves
+      # relative paths in its own namespace (/app/data/stacks/...), which the
+      # host daemon interprets host-side and auto-creates as an EMPTY dir
+      # (lost reports, seen live). /appdata is mounted 1:1 into dockhand, so
+      # absolute /appdata paths are valid in both namespaces (convention
+      # across /appdata/A--docker_stacks, e.g. homepage-editor:
+      # ${CONFIG_VOLUME:-/appdata/homepage}:/config). RESEARCH_VOLUME allows
+      # overriding on other hosts.
+      - ${RESEARCH_VOLUME:-/appdata/A--docker_stacks/AI-Research-Assistant/research}:/app/research
     env_file:
       # Repo-root .env — relative to docker/, the compose file's dir; loaded
       # into the container regardless of how compose is invoked.
