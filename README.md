@@ -104,6 +104,10 @@ deepseek provider). `.env` is gitignored; `.env.example` is committed. The API
 keys can alternatively come from your shell environment instead of `.env` —
 shell exports take precedence over the `.env` values.
 
+The backend service loads this file directly via `env_file: ../.env`, so the
+keys reach the container whether you deploy with dockhand, bare
+`docker compose`, or `--env-file`.
+
 ## Build & run
 
 ```sh

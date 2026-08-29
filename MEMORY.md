@@ -48,7 +48,9 @@ by the Hermes prompt.
   env points the config paths at the mount. Reports persist on host; gitignored.
 - compose resolves relative paths against docker/ (compose file dir), hence
   context: .. and ../research; .env lookup also follows docker/, hence
-  --env-file .env from the repo root.
+  --env-file .env from the repo root; the backend loads the repo-root .env
+  explicitly via env_file: ../.env (needed for dockhand, which only
+  auto-detects .env in the compose dir).
 
 ## Gotchas
 - A research run costs ~90-150s and real DeepSeek API tokens.

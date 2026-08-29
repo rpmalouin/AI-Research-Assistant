@@ -8,12 +8,14 @@
 # `docker/Dockerfile.*` values are then repo-root-relative, and the volume
 # mount reaches the repo's ./research directory.
 #
-# API keys: compose's automatic `.env` lookup follows the compose file's
-# directory (docker/), so the ROOT `.env` file must be named explicitly with
-# `--env-file .env` (run from the repo root). The `${...:-}` interpolation
-# below then substitutes OPENROUTER_API_KEY / DEEPSEEK_API_KEY from that file;
-# keys exported in the shell environment take precedence over the file (the
-# spec's alternative to .env). `.env` is gitignored; copy `.env.example` to
+# API keys: the backend loads the repo-root `.env` directly via
+# `env_file: ../.env`, so OPENROUTER_API_KEY / DEEPSEEK_API_KEY reach the
+# container regardless of how compose is invoked. Dockhand's --env-file only
+# looks at docker/.env and would otherwise interpolate the keys as empty;
+# direct CLI users can still pass `--env-file .env` for interpolation, but the
+# container no longer depends on it. If ../.env is missing, compose fails fast
+# with 'env file not found' — that is intended (README instructs
+# `cp .env.example .env` first). `.env` is gitignored; copy `.env.example` to
 # `.env` and fill it in (see README Setup).
 name: ai-research-assistant
 
@@ -30,9 +32,11 @@ services:
       # whatever Hermes writes inside the container lands on the host and
       # survives `docker compose down -v`.
       - ../research:/app/research
+    env_file:
+      # Repo-root .env — relative to docker/, the compose file's dir; loaded
+      # into the container regardless of how compose is invoked.
+      - ../.env
     environment:
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       # Points the "research/" config paths at the bind-mounted volume.
       RESEARCH_ROOT: /app/research
     healthcheck:
