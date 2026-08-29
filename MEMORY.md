@@ -17,8 +17,8 @@ by the Hermes prompt.
 ## Repo conventions
 - All code generated/maintained with DeepSeek-Harness (dsh) + code-review-graph
   (CRG). SPEC.md is the source of truth for structure/behavior.
-- dsh invocation (from /appdata/deepseek-harness): DSH_PERMISSION_MODE=danger-full-access
-  OPENROUTER_API_KEY="$(cat Deepseek-OpenRouter-key)" pnpm dsh --profile headless
+- dsh invocation (from your local dsh checkout): DSH_PERMISSION_MODE=danger-full-access
+  OPENROUTER_API_KEY="<your-openrouter-key>" pnpm dsh --profile headless
   --patch openrouter.patch.yml "<task>". Flash for codegen, Pro for reasoning.
 - CRG: graph.db under .code-review-graph/; build/update via
   build_or_update_graph_tool with repo_root=<repo> (full_rebuild after big changes).

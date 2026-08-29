@@ -10,7 +10,7 @@ Rules for agents working in this repo.
   `repo_root` set to this repo after every change, and query the knowledge
   graph (semantic search, impact radius, review context) before falling back
   to grep/glob over files.
-- Run dsh from the checkout at `/appdata/deepseek-harness`, with the OpenRouter
+- Run dsh from your local checkout of deepseek-harness, with the OpenRouter
   patch applied, e.g.:
   `OPENROUTER_API_KEY=... pnpm dsh --profile headless --patch
   openrouter.patch.yml "<task>"`.

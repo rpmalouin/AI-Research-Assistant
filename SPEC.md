@@ -1,7 +1,7 @@
 # AI-Research-Assistant — Build Specification
 
 Implement this specification COMPLETELY. All files must be written under the
-repo root `/appdata/A--docker_stacks/AI-Research-Assistant`. Do NOT create or
+repo root (the directory containing this SPEC). Do NOT create or
 modify any file outside that root. Do NOT touch the dsh checkout you are
 running from.
 
@@ -336,7 +336,7 @@ Sections, in order:
 
 Concise agent rules: this repo's code is generated and maintained with
 DeepSeek-Harness (dsh) + code-review-graph (CRG); graph-first exploration
-before grep; run dsh from the checkout at /appdata/deepseek-harness with the
+before grep; run dsh from the local deepseek-harness checkout with the
 OpenRouter patch and the model routing mandate (Flash for codegen/structure,
 Pro for reasoning/anomaly); never commit secrets or generated reports
 (research/reports/*.html); read MEMORY.md if present before changes.

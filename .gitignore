@@ -12,3 +12,38 @@ research/index.html
 
 # Local code-review-graph database
 .code-review-graph/
+
+# Runtime / state
+*.log
+*.jsonl
+
+# Databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Temporary / backup files
+*.tmp
+*.bak
+
+# Virtual environments
+.venv/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Caches
+.pytest_cache/
+.mypy_cache/

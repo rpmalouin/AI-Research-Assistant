@@ -8,6 +8,8 @@ fetch, crawl), and a dated, styled HTML research report is written to
 and reports older than the retention window are deleted. Everything runs with
 `docker compose`; reports persist on your host in `./research`.
 
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg) ![Docker](https://img.shields.io/badge/docker-compose-blue.svg)
+
 ## Architecture
 
 - **frontend** — static nginx container serving the UI and proxying all API
@@ -85,11 +87,11 @@ AI-Research-Assistant/
 cp .env.example .env
 ```
 
-Fill in `DEEPSEEK_API_KEY=` in `.env` (`OPENROUTER_API_KEY=` is optional — it
-is not used by the default deepseek provider). `.env` is gitignored;
-`.env.example` is committed. The API keys can alternatively come from your
-shell environment instead of `.env` — shell exports take precedence over the
-`.env` values.
+Fill in `DEEPSEEK_API_KEY=` in `.env` (`OPENROUTER_API_KEY=` is optional —
+only relevant if you flip the provider; the pre-seeded config uses the native
+deepseek provider). `.env` is gitignored; `.env.example` is committed. The API
+keys can alternatively come from your shell environment instead of `.env` —
+shell exports take precedence over the `.env` values.
 
 ## Build & run
 
@@ -169,7 +171,7 @@ Four pieces come together in this project:
 - **DeepSeek-Harness (dsh)** is the coding agent used to generate and maintain
   this very repository — all code in this repo was produced by dsh headless
   runs routed through OpenRouter to `deepseek/deepseek-v4-flash-0731`. The
-  invocation pattern (from the dsh checkout at `/appdata/deepseek-harness`):
+  invocation pattern (from your local dsh checkout):
   `OPENROUTER_API_KEY=... pnpm dsh --profile headless --patch
   openrouter.patch.yml "<task>"`.
 - **code-review-graph (CRG)** builds a knowledge graph of this repo
@@ -198,3 +200,7 @@ inside the container** — that shim only matters on hosts with older glibc.
   but nothing important: the reports live in `./research` on your host.
 - **Re-running the same query** — the same day's re-run gets a `-2` suffix
   (`report-YYYY-MM-DD-<slug>-2.html`); reports are never overwritten.
+
+## License
+
+Released under the [MIT License](LICENSE).
