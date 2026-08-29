@@ -10,7 +10,11 @@ and reports older than the retention window are deleted. Everything runs with
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg) ![Docker](https://img.shields.io/badge/docker-compose-blue.svg)
 
+Web Page
+
 <img width="1960" height="671" alt="image" src="https://github.com/user-attachments/assets/a0fe9600-1648-4dac-bd3f-52a87b76643d" />
+
+Sample Report
 
 <img width="772" height="789" alt="image" src="https://github.com/user-attachments/assets/3d5fb7b6-096d-45d6-9c9b-e94299ebc7c0" />
 
