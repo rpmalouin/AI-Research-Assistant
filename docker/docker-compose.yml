@@ -43,6 +43,10 @@ services:
       retries: 3
       start_period: 15s
     restart: unless-stopped
+    # PID 1 is uvicorn (python), which does not reap children — every research
+    # run orphans donsetch/tirith/git subprocesses that linger as zombies; tini
+    # reaps them.
+    init: true
 
   frontend:
     build:
