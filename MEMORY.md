@@ -35,6 +35,14 @@ by the Hermes prompt.
   donsetch's ONNX Runtime needs glibc>=2.38, so NO LD_PRELOAD shim inside the
   container. Runtime stage also installs xz-utils (Hermes installer extracts
   Node 26 .tar.xz) and libatomic1 (Node 26 binary links libatomic.so.1).
+- donsetch is built from the rpmalouin fork at a PINNED commit
+  (`ARG DONSETCH_COMMIT`, currently `1d3eedb6` = v4.10.1, synced 2026-10-18).
+  Since 4.x `build.rs` drops `libonnxruntime.so` beside the binary
+  (`target/release/`) instead of `vendor/onnx/`, and the staging step copies
+  whichever exists — bumping the pin without that check yields a runtime image
+  with no ONNX and rerank/ocr fail to load. Verified in-image: `donsetch
+  --version` 4.10.1 with `pdfium static, chromium/7809`, and a live search
+  returns reranked results with no shim.
 - Pre-seeded /root/.hermes/config.yaml in the image: model {default:
   deepseek-v4-flash, provider: deepseek}, mcp_servers.donsetch (stdio,
   /usr/local/bin/donsetch mcp --supervised), tools.tool_search.enabled: off

@@ -50,9 +50,13 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 
 # DonSeTch commit to build. Bump by setting --build-arg DONSETCH_COMMIT=<sha>
 # (the Dockerfile is otherwise re-usable as-is); verify the new commit's
-# build.rs KNOWN_HASHES still match the PDFium pre-fetch below, and its
-# vendor/onnx/libonnxruntime.so still gets staged by build.rs.
-ARG DONSETCH_COMMIT=68d8e6013757b2a723b1dfe3ac87300bc86d2307
+# build.rs KNOWN_HASHES still match the PDFium pre-fetch below, and that it
+# still stages an ONNX Runtime shared library for the runtime COPY.
+#
+# Pinned to the rpmalouin fork's v4.10.1 sync (2026-10-18). Since 4.x build.rs
+# copies libonnxruntime.so BESIDE THE BINARY (target/release/) and no longer
+# leaves it in vendor/onnx, so the staging step below checks both.
+ARG DONSETCH_COMMIT=1d3eedb6a99c82271887a4f906931f6696ff7838
 
 WORKDIR /build
 RUN git clone https://github.com/rpmalouin/donsetch . \
@@ -86,16 +90,19 @@ RUN set -eu; \
 ENV CARGO_TERM_COLOR=always
 RUN cargo build --release --features ocr,rerank --locked
 
-# Stage only the ONNX Runtime shared library for the runtime image. Since
-# 3.2.5, ort loads ONNX Runtime dynamically: build.rs builds
-# vendor/onnx/libonnxruntime.so from the pyke CDN archive and the binary
-# dlopens it at runtime (searched next to the executable first). The static
-# archive in vendor/onnx is not needed in the runtime image. arm64 has no ONNX
+# Stage only the ONNX Runtime shared library for the runtime image. ort loads
+# ONNX Runtime dynamically: build.rs downloads Microsoft's ORT archive, verifies
+# its sha256, and the binary dlopens the library from beside itself (searched
+# next to the executable first). From 4.x that copy lands in target/release/;
+# 3.x left it in vendor/onnx/. Check both so a future re-pin cannot silently
+# produce a runtime image without ONNX (rerank/ocr would then fail to load).
+# The static archives are not needed in the runtime image. arm64 has no ONNX
 # prebuilt: stage an empty dir so the runtime COPY is a no-op.
 RUN mkdir -p /stage-onnx \
-    && if [ -f vendor/onnx/libonnxruntime.so ]; then \
-           cp vendor/onnx/libonnxruntime.so /stage-onnx/; \
-       fi
+    && for f in target/release/libonnxruntime.so vendor/onnx/libonnxruntime.so; do \
+           if [ -f "$f" ]; then cp "$f" /stage-onnx/; break; fi; \
+       done; \
+    ls -l /stage-onnx/
 
 # ── Runtime stage: Debian trixie (glibc 2.41 >= 2.38, see top) ───────────────
 FROM debian:trixie-slim AS runtime
