@@ -60,5 +60,30 @@ if [[ -n "${RESEARCH_ROOT:-}" ]]; then
     export RESEARCH_ROOT
 fi
 
+# HERMES_FALLBACKS optionally appends a fallback provider chain, so a rate-limit,
+# overload or connection error on the primary model degrades to the next rung
+# instead of failing the whole research run. Format, comma-separated:
+#   provider:model,provider:model          e.g. openrouter:vendor/model:free
+# The model id keeps its own colons (":free"), so the pair splits on the FIRST
+# colon only. Appended once; an operator-edited config.yaml is respected.
+if [[ -n "${HERMES_FALLBACKS:-}" ]] && [[ -f "${HERMES_DIR}/config.yaml" ]]; then
+    if ! grep -q '^fallback_providers:' "${HERMES_DIR}/config.yaml" 2>/dev/null; then
+        {
+            echo "fallback_providers:"
+            IFS=',' read -ra _fb_entries <<< "${HERMES_FALLBACKS}" || true
+            for _entry in "${_fb_entries[@]}"; do
+                _prov="${_entry%%:*}"
+                _model="${_entry#*:}"
+                if [[ -z "${_prov}" || -z "${_model}" || "${_prov}" == "${_entry}" ]]; then
+                    echo "WARNING: skipping malformed HERMES_FALLBACKS entry '${_entry}'" >&2
+                    continue
+                fi
+                printf '  - provider: %s\n    model: %s\n' "${_prov}" "${_model}"
+            done
+        } >> "${HERMES_DIR}/config.yaml"
+        echo "appended fallback_providers to ${HERMES_DIR}/config.yaml"
+    fi
+fi
+
 # Run the provided CMD (the uvicorn command from the Dockerfile).
 exec "$@"
