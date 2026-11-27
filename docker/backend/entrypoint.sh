@@ -16,13 +16,20 @@ mkdir -p "${HERMES_DIR}"
 # by default, so DEEPSEEK_API_KEY is preferred; an OpenRouter key alone is
 # written as a fallback but leaves hermes with no usable credential for the
 # default provider.
+# Each key is written independently (not elif): when both are supplied, the
+# provider override below decides which one matters, and both must reach
+# ~/.hermes/.env or the driver provider would have no credential.
 if [[ -n "${DEEPSEEK_API_KEY:-}" ]] && ! grep -q '^DEEPSEEK_API_KEY=.' "${HERMES_ENV}" 2>/dev/null; then
     printf 'DEEPSEEK_API_KEY=%s\n' "${DEEPSEEK_API_KEY}" >> "${HERMES_ENV}"
     echo "appended DEEPSEEK_API_KEY to ${HERMES_ENV}"
-elif [[ -n "${OPENROUTER_API_KEY:-}" ]] && ! grep -q '^OPENROUTER_API_KEY=.' "${HERMES_ENV}" 2>/dev/null; then
+fi
+
+if [[ -n "${OPENROUTER_API_KEY:-}" ]] && ! grep -q '^OPENROUTER_API_KEY=.' "${HERMES_ENV}" 2>/dev/null; then
     printf 'OPENROUTER_API_KEY=%s\n' "${OPENROUTER_API_KEY}" >> "${HERMES_ENV}"
     echo "appended OPENROUTER_API_KEY to ${HERMES_ENV}"
-else
+fi
+
+if [[ -z "${DEEPSEEK_API_KEY:-}" && -z "${OPENROUTER_API_KEY:-}" ]]; then
     echo "WARNING: neither DEEPSEEK_API_KEY nor OPENROUTER_API_KEY is set;" \
          "hermes runs will fail with MISSING_CREDENTIAL" >&2
 fi
@@ -33,6 +40,18 @@ fi
 # are respected.
 if [[ -n "${HERMES_MODEL:-}" ]] && [[ -f "${HERMES_DIR}/config.yaml" ]]; then
     sed -i "s|^  default: deepseek-v4-flash$|  default: ${HERMES_MODEL}|" "${HERMES_DIR}/config.yaml"
+fi
+
+# HERMES_PROVIDER optionally overrides the provider baked into the pre-seeded
+# config.yaml (default: deepseek). Required for an OpenRouter deployment: the
+# default provider is the native DeepSeek API, so asking it for an OpenRouter
+# model id fails — the model override alone is not enough. Same conservative
+# rewrite as above: only the line still carrying the baked default. NOTE the
+# app's original finding stands for DeepSeek models on OpenRouter (DSML tool
+# tags arrive as text); this override is for non-DeepSeek families, whose
+# tool_calls are standard.
+if [[ -n "${HERMES_PROVIDER:-}" ]] && [[ -f "${HERMES_DIR}/config.yaml" ]]; then
+    sed -i "s|^  provider: deepseek$|  provider: ${HERMES_PROVIDER}|" "${HERMES_DIR}/config.yaml"
 fi
 
 # Make RESEARCH_ROOT visible to the server process (the compose file sets it so
