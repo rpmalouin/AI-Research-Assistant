@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         nasm \
         curl \
         tar \
+        unzip \
         git \
         pkg-config \
         && rm -rf /var/lib/apt/lists/*
@@ -86,6 +87,26 @@ RUN set -eu; \
     echo "${hash}  /tmp/pdfium.tgz" | sha256sum -c -; \
     tar -xzf /tmp/pdfium.tgz -C vendor/pdfium; \
     rm /tmp/pdfium.tgz
+
+# Pre-fetch ONNX Runtime from the PyPI wheel instead of Microsoft's GitHub
+# release. microsoft/onnxruntime and its release assets have returned 404 since
+# 2026-11-17, which kills build.rs's own
+#   curl .../v1.24.2/onnxruntime-linux-x64-1.24.2.tgz   (curl 22 / 404)
+# PyPI is unaffected. build.rs skips the download entirely when
+# vendor/onnx/libonnxruntime.so already exists, so the SAME 1.24.2 shared library
+# is extracted from the matching manylinux wheel here, pinned by URL + sha256.
+# Drop this block once Microsoft's release is reachable again.
+ARG ONNX_WHEEL_URL=https://files.pythonhosted.org/packages/35/af/ad86cfbfd65d5a86204b3a30893e92c0cf3f1a56280efc5a12e69d81f52d/onnxruntime-1.24.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+ARG ONNX_WHEEL_SHA256=09aa6f8d766b4afc3cfba68dd10be39586b49f9462fbd1386c5d5644239461ca
+RUN set -eu; \
+    mkdir -p vendor/onnx; \
+    curl -fSL --proto '=https' --proto-redir '=https' \
+         --retry 8 --retry-all-errors --retry-delay 3 \
+         --connect-timeout 20 -o /tmp/ort.whl "${ONNX_WHEEL_URL}"; \
+    echo "${ONNX_WHEEL_SHA256}  /tmp/ort.whl" | sha256sum -c -; \
+    unzip -p /tmp/ort.whl 'onnxruntime/capi/libonnxruntime.so.1.24.2' > vendor/onnx/libonnxruntime.so; \
+    rm -f /tmp/ort.whl; \
+    ls -l vendor/onnx/libonnxruntime.so
 
 ENV CARGO_TERM_COLOR=always
 RUN cargo build --release --features ocr,rerank --locked
